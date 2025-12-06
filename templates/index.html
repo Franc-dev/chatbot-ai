@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Powered by Gemini AI</title>
+    <meta name="description" content="A modern AI chatbot powered by Google's Gemini API with conversation memory, multiple personas, and configurable responses.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">✨</span>
+                <h1>Gemini Chat</h1>
+            </div>
+            
+            <!-- Personas Section -->
+            <div class="sidebar-section">
+                <h3>Choose Persona</h3>
+                <div class="persona-grid" id="persona-grid">
+                    <!-- Personas will be loaded dynamically -->
+                </div>
+            </div>
+            
+            <!-- Settings Section -->
+            <div class="sidebar-section">
+                <h3>Settings</h3>
+                <div class="settings-panel">
+                    <div class="setting-item">
+                        <label>
+                            <span>Temperature</span>
+                            <span class="value" id="temp-value">0.7</span>
+                        </label>
+                        <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <span>Max Tokens</span>
+                            <span class="value" id="tokens-value">2048</span>
+                        </label>
+                        <input type="range" id="max-tokens" min="256" max="8192" step="256" value="2048">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <span>Top-P</span>
+                            <span class="value" id="topp-value">0.95</span>
+                        </label>
+                        <input type="range" id="top-p" min="0" max="1" step="0.05" value="0.95">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <span>Top-K</span>
+                            <span class="value" id="topk-value">40</span>
+                        </label>
+                        <input type="range" id="top-k" min="1" max="100" step="1" value="40">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Commands Section -->
+            <div class="sidebar-section">
+                <h3>Commands</h3>
+                <div class="persona-grid">
+                    <div class="persona-card" onclick="sendCommand('help')">
+                        <span class="icon">❓</span>
+                        <div class="info">
+                            <div class="name">Help</div>
+                            <div class="description">Show available commands</div>
+                        </div>
+                    </div>
+                    <div class="persona-card" onclick="sendCommand('clear')">
+                        <span class="icon">🔄</span>
+                        <div class="info">
+                            <div class="name">Clear</div>
+                            <div class="description">Reset conversation</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Chat Area -->
+        <main class="chat-container">
+            <!-- Chat Header -->
+            <header class="chat-header">
+                <div class="session-info">
+                    <div class="persona-badge" id="current-persona">
+                        <span class="icon">🤖</span>
+                        <span class="name">Default Assistant</span>
+                    </div>
+                    <div class="status {% if not api_configured %}offline{% endif %}" id="status">
+                        <span class="dot"></span>
+                        <span>{% if api_configured %}Online{% else %}Not Configured{% endif %}</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-ghost btn-icon" onclick="clearChat()" title="Clear Chat">
+                        🗑️
+                    </button>
+                    <a href="/docs" target="_blank" class="btn btn-ghost btn-icon" title="API Docs">
+                        📚
+                    </a>
+                </div>
+            </header>
+            
+            {% if not api_configured %}
+            <div class="api-warning">
+                <span class="icon">⚠️</span>
+                <div class="text">
+                    <strong>API Key Not Configured</strong>
+                    <small>Set your GEMINI_API_KEY in the .env file to start chatting</small>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Messages Container -->
+            <div class="messages-container" id="messages">
+                <div class="welcome-message" id="welcome">
+                    <div class="icon">🤖</div>
+                    <h2>Welcome to Gemini Chat!</h2>
+                    <p>I'm your AI assistant powered by Google's Gemini. Ask me anything, and I'll do my best to help!</p>
+                    <div class="suggestions">
+                        <span class="suggestion" onclick="askSuggestion('What can you help me with?')">What can you help me with?</span>
+                        <span class="suggestion" onclick="askSuggestion('Tell me a story')">Tell me a story</span>
+                        <span class="suggestion" onclick="askSuggestion('Explain quantum computing')">Explain quantum computing</span>
+                        <span class="suggestion" onclick="askSuggestion('Write a poem about coding')">Write a poem about coding</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <div class="input-field">
+                        <textarea 
+                            id="message-input" 
+                            placeholder="Type your message... (Press Enter to send, Shift+Enter for new line)"
+                            rows="1"
+                        ></textarea>
+                    </div>
+                    <button class="send-button" id="send-btn" onclick="sendMessage()">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>
